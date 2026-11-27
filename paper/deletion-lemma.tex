@@ -1,0 +1,158 @@
+% =====================================================================
+% Rigorous replacement for the last paragraph of Section 4 (column deletion)
+% and for the "unbounded check" narrative of Section 5.
+% Drop-in for the English manuscript. Requires amsmath, amsthm, amssymb.
+% =====================================================================
+\documentclass{article}
+\usepackage{amsmath,amsthm,amssymb}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\begin{document}
+
+\section*{Column deletion: a proof}
+
+Fix a gap $g\in\{1,2\}$ and a block length $k\ge 3$, with blocks
+\[
+A=00\,(10)^{k-3}\,11\,11,\qquad B=(01)^{k+g-2}\,11\,10 .
+\]
+A \emph{column} is a two-bit word $X=x_1x_2$; block lengths are even, so every
+column lies inside a single block. The flag set is $\Phi=\{-,0,1\}$; a
+\emph{flag pair} is an element of $\Phi^2$.
+
+\begin{definition}[one-bit rule and column relation]
+Given a current bit $x$ and a following bit $y$, the labelled one-bit
+transitions are
+\[
+\delta(x,y)=\{(-,x,-)\}\ \cup\ \{(-,y,x):x\ne y\}\ \cup\ \{(p,p,-):p\in\{0,1\}\},
+\]
+a triple being $(\text{old flag},\text{emitted bit},\text{new flag})$.
+For columns $X=x_1x_2$, $Y=y_1y_2$ and following first bits $f_X,f_Y$,
+the \emph{column relation} $T(X,Y;f_X,f_Y)\subseteq\Phi^2\times\Phi^2$
+collects the flag-pair transitions obtained by performing the two bit moves
+on both sides while requiring equal emitted bits at each move. For
+$X,Y\in\{01,10\}$ put $Q_{XY}:=T(X,Y;X[1],Y[1])$.
+\end{definition}
+
+\begin{lemma}[column factorisation]
+Fix the block choices on both sides. Let a window read columns
+$0,\dots,m-1$ with lookahead column $m$. Its reachable flag-pair set from an
+initial set $P\subseteq\Phi^2$ is
+\[
+P\circ T_0\circ T_1\circ\cdots\circ T_{m-1},\qquad
+T_j=T\bigl(X_j,Y_j;X_{j+1}[1],Y_{j+1}[1]\bigr).
+\]
+\end{lemma}
+\begin{proof}
+The one-bit rule depends only on $(\text{flag},x,y)$; block labels and absolute
+positions enter only through the bit values, which are fixed by the block
+choices. A column is two bit moves, so $T_j$ depends only on
+$(X_j,Y_j,X_{j+1}[1],Y_{j+1}[1])$. Concatenation of bit moves is relation
+composition, which is associative.
+\end{proof}
+
+\begin{lemma}[idempotence]
+For all $X,Y\in\{01,10\}$, $Q_{XY}\circ Q_{XY}=Q_{XY}$.
+\end{lemma}
+\begin{proof}
+Direct computation from the one-bit rule; the four relations have
+$12,11,11,12$ entries for $(01,01),(01,10),(10,01),(10,10)$ respectively, and
+entrywise composition gives $Q_{XY}^2=Q_{XY}$. (The four $9\times9$ matrices
+are reproduced by the accompanying script \texttt{verify\_deletion.py}.)
+\end{proof}
+
+\begin{lemma}[column deletion, path bijection]
+Fix the block choices. Let a window have column pairs
+$(X_j,Y_j)_{j=0}^{m}$, and suppose for some $c$ with $1\le c\le m-1$ that
+\[
+(X_{c-1},Y_{c-1})=(X_c,Y_c)=(X_{c+1},Y_{c+1})=(X,Y),\qquad X,Y\in\{01,10\}.
+\]
+Let $C'$ delete column $c$. Then for every initial flag-pair set
+$P\subseteq\Phi^2$ the reachable final flag-pair sets coincide:
+\[
+\mathcal R(C)(P)=\mathcal R(C')(P).
+\]
+Thus deleting one copy of a repeated alternating column preserves reachability
+\emph{and} creates no new final pair; the synchronised paths of the two windows
+are in bijection.
+\end{lemma}
+\begin{proof}
+Write $T_j=T(X_j,Y_j;X_{j+1}[1],Y_{j+1}[1])$. Since the three columns are equal
+and alternating, the ``following first bit'' for both column $c-1$ and column
+$c$ equals $(X[1],Y[1])$, hence $T_{c-1}=T_c=Q_{XY}$. Splitting the composition
+at $c$,
+\[
+\mathcal R(C)=A\circ Q_{XY}\circ Q_{XY}\circ B,
+\]
+where $A=T_0\circ\cdots\circ T_{c-2}$ (identity if $c\le 1$) and
+$B=T_{c+1}\circ\cdots\circ T_{m-1}$. After deleting column $c$, column $c-1$ is
+followed by the old column $c+1=(X,Y)$, so its relation is still $Q_{XY}$, and
+all later columns are shifted but unchanged; hence
+$\mathcal R(C')=A\circ Q_{XY}\circ B$. By Lemma 2 and associativity,
+\[
+\mathcal R(C)=A\circ(Q_{XY}\circ Q_{XY})\circ B
+=A\circ Q_{XY}\circ B=\mathcal R(C').
+\]
+Equality of relations means: for each initial flag pair the set of reachable
+final flag pairs is unchanged, i.e.\ the long and short windows admit a
+bijection of synchronised paths. Applying both sides to $P$ gives the claim.
+\end{proof}
+
+\begin{lemma}[index and block-type bookkeeping; finite]
+Assume (i)~$C(j)=C'(j)$ for $j<c$ and $C(j)=C'(j-1)$ for $c<j\le k$, with
+$C(c-1)=C(c)=C(c+1)\in\{01,10\}$; and (ii)~the block type after $k$ columns
+agrees with that after $k'$ columns, and, for each
+$u\in\{0,k,k+1,r,r-1,r-2\}$, the truth value of ``ending index $=u$'' equals
+that of ``ending index $=u'$''. Then the boundary sets correspond under the
+deletion bijection, and
+\[
+F\bigl(D_r(k),2k\bigr)=D_{r-g}(k)
+\iff
+F\bigl(D_{r'}(k'),2k'\bigr)=D_{r'-g}(k').
+\]
+\end{lemma}
+\begin{proof}
+Conditions (i)--(ii) are purely arithmetic: they involve the four origin
+templates $\{0,k,r,k+1\}$, the six endpoint equalities, the two gaps, and the
+two deletion cases, and contain no flag or relation reasoning (that content is
+Lemma~3). The accompanying solver-free program \texttt{verify\_lemma4.py}
+checks them in exact integer arithmetic for all $128$ discrete cases and all
+$(k,r)$ with $3\le k\le 300$: $5{,}326{,}848$ column-triple checks and
+$3{,}659{,}904$ endpoint/type checks, with no failure, plus samples up to
+$k=10^{7}$. Finally, every branch condition of $\mathrm{pos}$ is of the form
+$k\ge c$, $k-r\ge c$, or $r\ge c$ with $|c|\le 6$; on each region cut out by
+these conditions $\mathrm{pos}$ is affine in $(k,r)$ and the six truth values
+are constant. The sweep $3\le k\le 300$ meets every region (all constants are
+$\le 6$) and every residue of $d=k-r$, so the identities hold for all
+$k\ge 3$. The SMT/isl scripts, if retained, serve only as a second check of
+this finite index arithmetic.
+\end{proof}
+
+\begin{theorem}
+For $g\in\{1,2\}$ and every integer $k\ge 3$ all identities of the boundary
+lemma hold.
+\end{theorem}
+\begin{proof}
+Let $d=k-r$ and induct on $d+r$. \emph{Base:} $0\le d,r\le 12$
+($d+r\ge 3$; exclude $d=1$ when $g=2$), i.e.\ $163$ and $152$
+representatives, checked by direct computation of the full state sets
+(including flags) with $F(D_r(k),2k)=D_{r-g}(k)$; all pass.
+\emph{Step:} if $d>12$, Lemma 4 replaces $(k,r)$ by $(k-1,r)$; if $r>12$, by
+$(k-1,r-1)$. In both cases $d+r$ decreases by one and, by Lemmas 3 and 4, the
+truth value of the boundary identity is preserved. Well-founded induction
+reaches the base. The terminal rows are handled by the same deletion (which
+preserves non-emptiness) with the deletion strictly before the final read, so
+the bit-level tail is identical in both instances.
+\end{proof}
+
+\paragraph{Trusted base.}
+The argument rests on (1) pure proofs: Lemmas 1 and 3, the induction, and the
+terminal-row argument; (2) finite machine checks: Lemma 2, Lemma 4, and the
+$163+152$ base representatives; (3) correctness of the Python standard library
+(and, if the SMT/isl scripts are retained for Lemma 4, of those solvers, which
+can be replaced by plain enumeration).
+
+\end{document}

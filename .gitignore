@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# SMT regeneration
+regenerated.smt2
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+
+# LaTeX build artifacts (for paper/deletion-lemma.tex)
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+
+# Jupyter
+.ipynb_checkpoints/
