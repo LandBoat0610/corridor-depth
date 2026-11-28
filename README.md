@@ -7,7 +7,7 @@ Research manuscript · 28 November 2026
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24617532.svg)](https://doi.org/10.5281/zenodo.24617532)
 
-[English manuscript (PDF)](paper/corridor-depth.pdf) · [Editable source](paper/paper-en.html) · [Proof supplement (PDF)](paper/deletion-lemma.pdf) · [Proof supplement (LaTeX)](paper/deletion-lemma.tex) · [Verification record](VERIFICATION.md)
+[English manuscript (PDF)](paper/corridor-depth.pdf) · [Editable source](paper/paper-en.html) · [Proof supplement (PDF)](paper/deletion-lemma.pdf) · [Proof supplement (LaTeX)](paper/deletion-lemma.tex) · [Verification record](VERIFICATION.md) · [Proof notes (English)](paper/proof-notes.en.md)
 
 ---
 
@@ -66,7 +66,7 @@ GitHub Actions runs the standard-library proof checks and certificate replay aft
 README.md / VERIFICATION.md / CITATION.cff
 paper/
   corridor-depth.pdf, paper-en.html, build_pdf.py
-  deletion-lemma.tex, deletion-lemma.pdf, proof-notes.zh.md
+  deletion-lemma.tex, deletion-lemma.pdf, proof-notes.zh.md, proof-notes.en.md
 verification/
   two.py, parity.py, family.py       # state engine and finite bases
   verify_deletion.py                 # Boolean relations
@@ -80,6 +80,8 @@ certificates/linear.jsonl            # ordered integer derivations
 .github/workflows/verify.yml        # continuous verification
 logs/                               # recorded verification outputs
 ```
+
+An English translation of the Chinese proof notes is available at [`paper/proof-notes.en.md`](paper/proof-notes.en.md).
 
 ### Replay the arithmetic certificates
 
