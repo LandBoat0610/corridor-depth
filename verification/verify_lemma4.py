@@ -1,7 +1,7 @@
 """
-Solver-free verifier for Lemma 4 (index / block-type bookkeeping).
+Bounded regression test for index / block-type bookkeeping.
 
-This replaces the SMT / isl dependency for the finite part of the proof.
+This is not a proof of universal identities; use verify_unbounded.py for that purpose.
 It transcribes, in exact integer arithmetic, the definitions of
     len(n,b), off(n,t,origin), u, v, w, block(n,t,z), pos(n,t,z)
 used in the manuscript's SMT generator (uniform.py), and then checks, for

@@ -140,12 +140,12 @@ def check_deletion_exhaustive():
     return ok
 
 
-def check_full_relation_bijection():
+def check_full_relation_preservation():
     """Stronger: for every initial flag pair, the set of reachable final
     flag pairs is the SAME in long and deleted window (equality of the
-    relation, not just non-emptiness).  This is the path bijection at the
+    relation, not just non-emptiness).  This is reachability preservation at the
     level of reachable-pair sets."""
-    print("(L3') per-initial-pair reachable-set equality (path bijection)")
+    print("(L3') per-initial-pair reachable-set equality (reachability preservation)")
     words = ['00', '01', '10', '11']
     ok = True
     for X in ('01', '10'):
@@ -191,7 +191,7 @@ def cross_check_against_engine():
 if __name__ == '__main__':
     a = check_idempotence()
     b = check_deletion_exhaustive()
-    c = check_full_relation_bijection()
+    c = check_full_relation_preservation()
     d = cross_check_against_engine()
     print()
     print("OVERALL:", "PASS" if (a and b and c and d) else "FAIL")

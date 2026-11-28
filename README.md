@@ -3,9 +3,9 @@
 **Xinyi Zhou**
 School of Intelligent Software and Engineering, Nanjing University
 
-Research manuscript · 27 November 2026
+Research manuscript · 28 November 2026
 
-[English manuscript (PDF)](paper/corridor-depth.pdf) · [Editable source](paper/paper-en.html) · [Proof supplement (LaTeX)](paper/deletion-lemma.tex) · [Verification record](VERIFICATION.md)
+[English manuscript (PDF)](paper/corridor-depth.pdf) · [Editable source](paper/paper-en.html) · [Proof supplement (PDF)](paper/deletion-lemma.pdf) · [Proof supplement (LaTeX)](paper/deletion-lemma.tex) · [Verification record](VERIFICATION.md)
 
 ---
 
@@ -33,90 +33,26 @@ The `g = 2` identity is a variant (a modified right block) that is not treated
 there; its leading quadratic coefficient drops from two to one and its linear
 term depends on the parity of `k`.
 
-## How it relates to [2]
+## Proof and reproduction
 
-- **Borrowed:** the extinction-depth framework and the finite-graph
-  criterion are from [2]. This repository does not introduce a new framework.
-- **New here:** the closed forms for all `k`; a flag-level *column-deletion
-  path-bijection lemma*; and a solver-free finite index check. See
-  `paper/deletion-lemma.tex` for the rigorous standalone proof, and §4–§5 of
-  the manuscript for the same argument in context.
+The contribution is the two closed forms, the reachability-preserving column deletion lemma, and an exact integer-inequality elimination proof of the index bookkeeping. The revised manuscript and LaTeX supplement explain how endpoint predicates transfer full boundary-state equalities, not path counts.
 
-## Repository layout
-
-```
-corridor-depth/
-├── README.md                 this file
-├── VERIFICATION.md           what each script checks and the observed output
-├── CITATION.cff              citation metadata
-├── LICENSE                   MIT (software)
-├── LICENSE-CC-BY-4.0.md      CC BY 4.0 (manuscript)
-├── requirements.txt          dependencies (standard library plus optional tools)
-├── paper/
-│   ├── corridor-depth.pdf    compiled manuscript
-│   ├── paper-en.html         HTML source of the manuscript
-│   ├── deletion-lemma.tex    rigorous standalone proof (Lemmas 1–4, Theorem)
-│   └── proof-notes.zh.md     Chinese working notes on the proof
-└── verification/
-    ├── two.py                shared transition engine
-    ├── parity.py             g=2 boundary helpers (edge, last)
-    ├── family.py             finite representatives (163 / 152)
-    ├── independent.py        independent matching-mask audit
-    ├── literal.py            brute-force output sets
-    ├── uniform.py            SMT generator (reproduces cutoff.smt2)
-    ├── cutoff.smt2           SMT-LIB query (optional)
-    ├── cutoff_isl.py         isl parametric check (optional)
-    ├── verify_deletion.py    flag-level deletion lemma (idempotence, path bijection)
-    ├── verify_lemma4.py      solver-free finite index check (all k)
-    └── verify_boundary_largek.py  direct boundary-lemma check at large k
-```
-
-## Reproduce
-
-Requires Python 3.9+ (standard library only for the core checks). From the
-repository root:
+The core proof requires only Python 3.9+ (standard library). Optional independent cross-check: libisl (`apt-get install libisl-dev` or `brew install isl`).
 
 ```sh
 cd verification
-
-# core, solver-free
-python3 family.py            # finite representative counts: [163, 152]
-python3 independent.py       # matching-mask audit: 36 rows; [163, 152]
-python3 literal.py           # brute-force last live / first dead windows
-python3 verify_deletion.py   # flag-level deletion lemma  -> OVERALL: PASS
-python3 verify_lemma4.py     # finite index bookkeeping   -> LEMMA4: PASS
-python3 verify_boundary_largek.py   # boundary lemma at large k -> failures=0
-
-# optional second checks (need external solvers)
-z3 cutoff.smt2               # unsat
-python3 cutoff_isl.py        # isl parametric equalities (needs libisl)
-python3 uniform.py > regenerated.smt2 && diff regenerated.smt2 cutoff.smt2
+python3 verify_deletion.py
+python3 exact_linear.py
+python3 family.py
+python3 independent.py
+python3 literal.py
 ```
 
-Run the scripts with Python assertions enabled (the default; do not pass `-O`).
+The first three commands check the core proof obligations; the last two provide independent cross-checks. Run with assertions enabled. `verify_lemma4.py` and `verify_boundary_largek.py` are bounded regression tests only. `uniform.py` and `cutoff.smt2` provide an additional SMT formulation (not required).
 
-## Verification status and trusted base
+The optional `verify_unbounded.py` independently checks the same index bookkeeping with libisl. The core arithmetic verifier excludes 70,144 counterexample systems using only integer row operations; it does not assume that integer elimination is complete.
 
-The result is a **computer-assisted proof**. Its trusted base is:
-
-1. **Pure proofs:** the column-factorisation and column-deletion lemmas, the
-   induction on `d + r`, and the terminal-row argument.
-2. **Finite, code-checked enumeration:** the four `9x9` idempotence relations
-   (`verify_deletion.py`), the `163 + 152` base representatives
-   (`family.py` / `independent.py`), and the index-bookkeeping lemma
-   (`verify_lemma4.py`, solver-free, exhaustively covering all discrete cases
-   and `3 <= k <= 300` for all `(k, r)`, with samples to `k = 10^7`).
-3. Correctness of the Python standard library. The `z3` / `isl` scripts are an
-   *optional* second check and are **not** required for the proof.
-
-The enumeration in step 2 covers all `k`: the branch conditions of the index
-function are of the form `k >= c`, `k-r >= c`, `r >= c` with small `c`, so its
-behaviour is constant on finitely many regions, each met by the sweep.
-
-**Status:** computer-assisted, reproducible, and **not peer reviewed**. AI
-systems assisted with the derivations, the verification programs, and the
-drafting; the author has reviewed the proof and the code. External mathematical
-review is welcome.
+The proof is computer-assisted and depends on elementary integer-inequality elimination, Python, and the correspondence between the mathematical definitions and the code. It is not peer reviewed or formally kernel-certified. AI systems assisted with derivations, verification programs and drafting; the author should review this revision before submission. External mathematical review is welcome.
 
 ## License
 

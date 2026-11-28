@@ -64,7 +64,7 @@ entrywise composition gives $Q_{XY}^2=Q_{XY}$. (The four $9\times9$ matrices
 are reproduced by the accompanying script \texttt{verify\_deletion.py}.)
 \end{proof}
 
-\begin{lemma}[column deletion, path bijection]
+\begin{lemma}[column deletion, reachability preservation]
 Fix the block choices. Let a window have column pairs
 $(X_j,Y_j)_{j=0}^{m}$, and suppose for some $c$ with $1\le c\le m-1$ that
 \[
@@ -76,8 +76,7 @@ $P\subseteq\Phi^2$ the reachable final flag-pair sets coincide:
 \mathcal R(C)(P)=\mathcal R(C')(P).
 \]
 Thus deleting one copy of a repeated alternating column preserves reachability
-\emph{and} creates no new final pair; the synchronised paths of the two windows
-are in bijection.
+\emph{and} creates no new final pair; no assertion about the number of paths is made.
 \end{lemma}
 \begin{proof}
 Write $T_j=T(X_j,Y_j;X_{j+1}[1],Y_{j+1}[1])$. Since the three columns are equal
@@ -97,62 +96,82 @@ $\mathcal R(C')=A\circ Q_{XY}\circ B$. By Lemma 2 and associativity,
 =A\circ Q_{XY}\circ B=\mathcal R(C').
 \]
 Equality of relations means: for each initial flag pair the set of reachable
-final flag pairs is unchanged, i.e.\ the long and short windows admit a
-bijection of synchronised paths. Applying both sides to $P$ gives the claim.
+final flag pairs is unchanged, i.e.\ the two windows have identical reachable endpoint flag pairs. Applying both sides to $P$ gives the claim.
 \end{proof}
 
-\begin{lemma}[index and block-type bookkeeping; finite]
-Assume (i)~$C(j)=C'(j)$ for $j<c$ and $C(j)=C'(j-1)$ for $c<j\le k$, with
-$C(c-1)=C(c)=C(c+1)\in\{01,10\}$; and (ii)~the block type after $k$ columns
-agrees with that after $k'$ columns, and, for each
-$u\in\{0,k,k+1,r,r-1,r-2\}$, the truth value of ``ending index $=u$'' equals
-that of ``ending index $=u'$''. Then the boundary sets correspond under the
-deletion bijection, and
-\[
-F\bigl(D_r(k),2k\bigr)=D_{r-g}(k)
-\iff
-F\bigl(D_{r'}(k'),2k'\bigr)=D_{r'-g}(k').
-\]
+
+\begin{lemma}[Universal index bookkeeping]
+For either reduction $d>12$ or $r>12$, the legal starting templates agree,
+all columns including lookahead agree after deletion, the three cut columns
+are identical alternating columns on each side, and endpoint block types
+and the six offset predicates $0,k,k+1,r,r-1,r-2$ agree under parameter substitution.
 \end{lemma}
-\begin{proof}
-Conditions (i)--(ii) are purely arithmetic: they involve the four origin
-templates $\{0,k,r,k+1\}$, the six endpoint equalities, the two gaps, and the
-two deletion cases, and contain no flag or relation reasoning (that content is
-Lemma~3). The accompanying solver-free program \texttt{verify\_lemma4.py}
-checks them in exact integer arithmetic for all $128$ discrete cases and all
-$(k,r)$ with $3\le k\le 300$: $5{,}326{,}848$ column-triple checks and
-$3{,}659{,}904$ endpoint/type checks, with no failure, plus samples up to
-$k=10^{7}$. Finally, every branch condition of $\mathrm{pos}$ is of the form
-$k\ge c$, $k-r\ge c$, or $r\ge c$ with $|c|\le 6$; on each region cut out by
-these conditions $\mathrm{pos}$ is affine in $(k,r)$ and the six truth values
-are constant. The sweep $3\le k\le 300$ meets every region (all constants are
-$\le 6$) and every residue of $d=k-r$, so the identities hold for all
-$k\ge 3$. The SMT/isl scripts, if retained, serve only as a second check of
-this finite index arithmetic.
-\end{proof}
+\begin{proof}[Computer-assisted proof using exact integers]
+Write $n=k$ or $k-1$, $t=r$ or $r'$, and let $o$ be the corresponding origin.
+For each of the 128 cases, indexed by gap, block triple, origin and reduction,
+block $i$ has type $b_i\in\{0,1\}$ and local offset
+\[
+p_i=o+j-\sum_{h<i}(n+gb_h),\qquad 0\le p_i<n+gb_i.
+\]
+In $A$ the three column regions are $p_i=0$, $1\le p_i<n-2$,
+$p_i\ge n-2$, labelled $00,10,11$ respectively. In $B$ the regions
+$p_i<n+g-2$, $p_i=n+g-2$, $p_i=n+g-1$ have labels $01,11,10$.
+These regions partition the covered input because $n\ge3$.
+The legal start and coverage bounds and $1\le c\le k-3$ are checked by
+negating each required inequality. For all remaining columns we intersect
+long and short regions with unequal labels, using $j$ before the cut and
+$j-1$ after it. For each cut neighbor we intersect its regions with the
+short regions at $c$, retaining only mismatches or nonalternating labels.
+At the endpoint we intersect the long and short block regions and retain
+unequal block labels or differing truth values for each offset predicate.
+This exhausts all possible counterexamples: each equality is represented by
+two weak inequalities, and each disequality by the union of its two strict
+inequalities. The cut bounds guarantee the short read index is legal.
 
+Every resulting system consists of rows $ad+br+cj+e\ge0$ with integer
+coefficients. For strict inequalities use a unit gap. If the variable
+coefficients have positive gcd $h$, replace the row by
+\[
+(a/h)d+(b/h)r+(c/h)j+\lfloor e/h\rfloor\ge0.
+\]
+This is equivalent on integer points because the variable part after
+ division is integral. For elimination of one variable, retain zero-coefficient
+rows and add $N$ times each positive-coefficient row (coefficient $P$)
+to $P$ times each negative-coefficient row (coefficient $-N$).
+All derived rows are necessary for any integer solution. Normalization
+preserves necessity. Eliminate $j,r,d$ in that order; if a negative constant
+row occurs, the original system cannot have an integer solution.
+No completeness theorem about integer elimination is required, since
+failure to obtain a contradiction causes the verifier to reject the proof.
+
+The standard-library implementation \texttt{exact\_linear.py} enumerates
+70,144 such systems and derives a contradiction in every one. No upper
+bound on $d,r$ is imposed. The separate libisl graph comparison remains an
+optional cross-check, not a premise of this argument.
+\end{proof}
 \begin{theorem}
-For $g\in\{1,2\}$ and every integer $k\ge 3$ all identities of the boundary
-lemma hold.
+All boundary identities in Section 3 of the manuscript hold for $k\ge3$.
 \end{theorem}
 \begin{proof}
-Let $d=k-r$ and induct on $d+r$. \emph{Base:} $0\le d,r\le 12$
-($d+r\ge 3$; exclude $d=1$ when $g=2$), i.e.\ $163$ and $152$
-representatives, checked by direct computation of the full state sets
-(including flags) with $F(D_r(k),2k)=D_{r-g}(k)$; all pass.
-\emph{Step:} if $d>12$, Lemma 4 replaces $(k,r)$ by $(k-1,r)$; if $r>12$, by
-$(k-1,r-1)$. In both cases $d+r$ decreases by one and, by Lemmas 3 and 4, the
-truth value of the boundary identity is preserved. Well-founded induction
-reaches the base. The terminal rows are handled by the same deletion (which
-preserves non-emptiness) with the deletion strictly before the final read, so
-the bit-level tail is identical in both instances.
+Fix legal initial paired states and block triples. The initial templates and
+flags correspond because $r=0$ and $d=0$ are preserved. Lemmas 3 and 4 preserve
+reachable endpoint flags, block types and all target offset predicates.
+Each target state is determined by these data, and target templates and flags
+correspond because $r=g$, $r=1$ and $r=k$ are preserved. Therefore each target
+state is reached on one side exactly when its counterpart is reached on the
+other, and existence of an endpoint outside the target is also preserved.
+Union over the same legal block choices gives equivalence of full set equalities.
+For the terminal rows at phase zero, $c\le k-3$ places deletion before the
+partial-column tail and its lookahead. Apply Lemma 3 to the prefix and retain
+the identical remaining bit moves, shortening each terminal time by two.
+For $H$, the current columns are $11$ and $10$; the next block starts in zero.
+The first equal move leaves both flags free, and the next cannot match.
+Induct on $d+r$. The finite base $0\le d,r\le12$, $k\ge3$ (excluding $d=1$
+for gap two) has 163 and 152 representatives checked by \texttt{family.py}.
+Each reduction preserves the admissible phase domain and decreases $d+r$: the decreased coordinate remains at least 12, so the tests $r=0,1,g$ and $d=0,1$ are preserved.
+This establishes the boundary lemma and the two formulas by Section 3's count.
 \end{proof}
-
-\paragraph{Trusted base.}
-The argument rests on (1) pure proofs: Lemmas 1 and 3, the induction, and the
-terminal-row argument; (2) finite machine checks: Lemma 2, Lemma 4, and the
-$163+152$ base representatives; (3) correctness of the Python standard library
-(and, if the SMT/isl scripts are retained for Lemma 4, of those solvers, which
-can be replaced by plain enumeration).
-
+\paragraph{Trusted base.} Boolean relation composition, induction, finite
+state enumeration, Python, and elementary exact integer-inequality elimination.
+No claim of path bijection or formal kernel certification is made.
 \end{document}

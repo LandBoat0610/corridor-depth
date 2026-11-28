@@ -5,7 +5,7 @@ authors:
   - family-names: Zhou
     given-names: Xinyi
     affiliation: "School of Intelligent Software and Engineering, Nanjing University"
-date-released: 2026-11-27
+date-released: 2026-11-28
 type: software
 license: MIT
 abstract: >-
@@ -13,7 +13,7 @@ abstract: >-
   limited permutation channel: 2k^2+4k-1 for gap one (proving, for all k, the
   formula conjectured in Ben Shimon and Zabokritskiy, arXiv:2607.19566, §3.3),
   and a parity-dependent quadratic for gap two. Includes a flag-level
-  column-deletion path-bijection lemma and a solver-free finite index check.
+  column-deletion reachability-preservation lemma and a solver-free unbounded integer-inequality check.
 keywords:
   - limited permutation channel
   - adjacent transpositions

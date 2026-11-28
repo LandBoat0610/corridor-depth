@@ -1,12 +1,3 @@
-# Core verification scripts require only the Python standard library (>= 3.9).
-# No third-party packages are needed to reproduce:
-#   family.py, independent.py, literal.py, uniform.py,
-#   verify_deletion.py, verify_lemma4.py, verify_boundary_largek.py
-#
-# Optional second checks (not required for the proof):
-#   z3-solver    -> provides the `z3` binary used by `z3 cutoff.smt2`
-#                   install: pip install z3-solver
-#   isl          -> shared library used by cutoff_isl.py via ctypes
-#                   install (Debian/Ubuntu): apt-get install libisl-dev
-#
-# Nothing is imported at build time; this file documents the optional tools.
+# Core proof: Python 3.9+ standard library only.
+# Optional cross-check: system libisl (apt-get install libisl-dev / brew install isl).
+# Optional PDF rebuild: pymupdf. Optional SMT query: Z3.
