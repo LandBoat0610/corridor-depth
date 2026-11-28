@@ -5,6 +5,8 @@ School of Intelligent Software and Engineering, Nanjing University
 
 Research manuscript · 28 November 2026
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24617532.svg)](https://doi.org/10.5281/zenodo.24617532)
+
 [English manuscript (PDF)](paper/corridor-depth.pdf) · [Editable source](paper/paper-en.html) · [Proof supplement (PDF)](paper/deletion-lemma.pdf) · [Proof supplement (LaTeX)](paper/deletion-lemma.tex) · [Verification record](VERIFICATION.md)
 
 ---
