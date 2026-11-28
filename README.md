@@ -1,7 +1,5 @@
 # Exact extinction depths for two families in the radius-one limited permutation channel
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24617532.svg)](https://doi.org/10.5281/zenodo.24617532)
-
 **Xinyi Zhou**
 School of Intelligent Software and Engineering, Nanjing University
 
@@ -37,7 +35,7 @@ term depends on the parity of `k`.
 
 ## Proof and reproduction
 
-The contribution is the two closed forms, the reachability-preserving column deletion lemma, and an exact integer-inequality elimination proof of the index bookkeeping. The revised manuscript and LaTeX supplement explain how endpoint predicates transfer full boundary-state equalities, not path counts.
+The contribution is the two closed forms, the reachability-preserving column deletion lemma, and an exact integer-inequality elimination proof of the index bookkeeping. The manuscript and LaTeX supplement explain how endpoint predicates transfer full boundary-state equalities, not path counts.
 
 The core proof requires only Python 3.9+ (standard library). Optional independent cross-check: libisl (`apt-get install libisl-dev` or `brew install isl`).
 
@@ -50,11 +48,15 @@ python3 independent.py
 python3 literal.py
 ```
 
-The first three commands check the core proof obligations; the last two provide independent cross-checks. Run with assertions enabled. `verify_lemma4.py` and `verify_boundary_largek.py` are bounded regression tests only. `uniform.py` and `cutoff.smt2` provide an additional SMT formulation (not required).
+The first three commands check the core proof obligations; the last two provide independent cross-checks. The repository includes all 70,144 ordered arithmetic certificates in `certificates/linear.jsonl`. Run with assertions enabled. `verify_lemma4.py` and `verify_boundary_largek.py` are bounded regression tests only. `uniform.py` and `cutoff.smt2` provide an additional SMT formulation (not required).
 
 The optional `verify_unbounded.py` independently checks the same index bookkeeping with libisl. The core arithmetic verifier excludes 70,144 counterexample systems using only integer row operations; it does not assume that integer elimination is complete.
 
-The proof is computer-assisted and depends on elementary integer-inequality elimination, Python, and the correspondence between the mathematical definitions and the code. It is not peer reviewed or formally kernel-certified. AI systems assisted with derivations, verification programs and drafting; the author should review this revision before submission. External mathematical review is welcome.
+The proof is computer-assisted and depends on elementary integer-inequality elimination, Python, and the correspondence between the mathematical definitions and the code. It is not peer reviewed or formally kernel-certified. AI assistants helped with derivations, verification code, and drafting. The author is responsible for independent review before dissemination. External mathematical review is welcome.
+
+## Automated verification
+
+GitHub Actions runs the standard-library proof checks and certificate replay after every push. See `.github/workflows/verify.yml`. A green run verifies that the published scripts and certificates execute consistently, **not** that all mathematical encodings are independently correct.
 
 ## Repository layout and audit trail
 
@@ -73,7 +75,8 @@ verification/
   uniform.py, cutoff.smt2            # optional SMT formulation
   verify_lemma4.py, verify_boundary_largek.py # bounded regressions
 certificates/linear.jsonl            # ordered integer derivations
-logs/                               # v3 execution outputs
+.github/workflows/verify.yml        # continuous verification
+logs/                               # recorded verification outputs
 ```
 
 ### Replay the arithmetic certificates

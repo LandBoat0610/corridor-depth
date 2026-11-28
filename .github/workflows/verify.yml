@@ -1,0 +1,28 @@
+name: Verify computer-assisted proof
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  proof-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify deletion and finite representatives
+        working-directory: verification
+        run: |
+          python verify_deletion.py
+          python family.py
+          python independent.py
+          python literal.py
+      - name: Verify unbounded integer-inequality obligations
+        working-directory: verification
+        run: python exact_linear.py
+      - name: Replay committed derivation certificates
+        working-directory: verification
+        run: python certificate_tools.py check ../certificates/linear.jsonl
