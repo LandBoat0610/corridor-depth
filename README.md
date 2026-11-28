@@ -1,5 +1,7 @@
 # Exact extinction depths for two families in the radius-one limited permutation channel
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24617532.svg)](https://doi.org/10.5281/zenodo.24617532)
+
 **Xinyi Zhou**
 School of Intelligent Software and Engineering, Nanjing University
 
