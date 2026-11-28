@@ -1,0 +1,13 @@
+(L2) idempotence  Q_XY^2 = Q_XY
+   (X,Y)=(01,01)  entries=12  Q^2==Q: True
+   (X,Y)=(01,10)  entries=11  Q^2==Q: True
+   (X,Y)=(10,01)  entries=11  Q^2==Q: True
+   (X,Y)=(10,10)  entries=12  Q^2==Q: True
+   result: PASS
+(L3) deleting one of three identical alternating columns
+   tested 128 window shapes; equal composed relations: True
+(L3') per-initial-pair reachable-set equality (reachability preservation)
+   all per-initial reachable sets identical: True
+(cross-check) bit step agrees with two.py choices: True
+
+OVERALL: PASS

@@ -54,6 +54,55 @@ The optional `verify_unbounded.py` independently checks the same index bookkeepi
 
 The proof is computer-assisted and depends on elementary integer-inequality elimination, Python, and the correspondence between the mathematical definitions and the code. It is not peer reviewed or formally kernel-certified. AI systems assisted with derivations, verification programs and drafting; the author should review this revision before submission. External mathematical review is welcome.
 
+## Repository layout and audit trail
+
+```text
+README.md / VERIFICATION.md / CITATION.cff
+paper/
+  corridor-depth.pdf, paper-en.html, build_pdf.py
+  deletion-lemma.tex, deletion-lemma.pdf, proof-notes.zh.md
+verification/
+  two.py, parity.py, family.py       # state engine and finite bases
+  verify_deletion.py                 # Boolean relations
+  exact_linear.py                    # unbounded obligation generation and elimination
+  certificate_tools.py               # derivation generator and replay checker
+  independent.py, literal.py         # matching and literal-output cross-checks
+  verify_unbounded.py, cutoff_isl.py # optional libisl checks
+  uniform.py, cutoff.smt2            # optional SMT formulation
+  verify_lemma4.py, verify_boundary_largek.py # bounded regressions
+certificates/linear.jsonl            # ordered integer derivations
+logs/                               # v3 execution outputs
+```
+
+### Replay the arithmetic certificates
+
+From `verification/` run:
+
+```sh
+python3 certificate_tools.py check ../certificates/linear.jsonl
+# Optional regeneration:
+python3 certificate_tools.py emit ../certificates/linear.jsonl
+```
+
+Each record contains a sequence of integer row operations and the index of a
+negative constant row. Replay reconstructs the original obligations from
+`exact_linear.verify`, checks parent indices and positive multipliers, computes
+normalization itself, and rejects missing or extra records. It does not call
+`impossible` or search for a contradiction. The generator and checker share the
+obligation enumeration, so replay does not independently establish its completeness.
+
+### Trusted base and scope
+
+The mathematical argument uses the one-bit channel model, Boolean composition,
+local idempotence, the universal index lemma, the boundary-state interface,
+well-founded induction and finite base cases. The arithmetic checker uses only
+integer operations and gcd normalization. Reviewers must still check that the
+channel model, obligation enumeration, target predicates and finite state engine
+faithfully encode the mathematical statements. The independent matching engine,
+literal output tests and libisl comparison provide additional evidence, not
+formal kernel certification. Bounded regressions are not a premise of the proof.
+No claim of global priority or peer-reviewed correctness is made.
+
 ## License
 
 - Software (`verification/`, scripts): MIT — see [LICENSE](LICENSE).
