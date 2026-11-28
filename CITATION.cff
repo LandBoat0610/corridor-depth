@@ -9,6 +9,7 @@ date-released: 2026-11-28
 doi: 10.5281/zenodo.24617532
 type: software
 license: MIT
+# An English translation of the Chinese proof notes is available at paper/proof-notes.en.md
 abstract: >-
   Exact extinction depths of two binary block families in the radius-one
   limited permutation channel: 2k^2+4k-1 for gap one (proving, for all k, the
